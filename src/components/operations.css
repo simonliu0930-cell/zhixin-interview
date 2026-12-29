@@ -1,0 +1,136 @@
+.operation-dialog {
+  color: #233248;
+  font-size: 14px;
+  border: 1px solid #dfe6f0;
+}
+.operation-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: -20px;
+  background: white;
+  padding: 14px 0;
+  z-index: 5;
+  font-size: 16px;
+}
+.operation-heading button {
+  padding: 5px;
+}
+.operation-dialog {
+  padding-top: 0;
+}
+.operation-heading {
+  top: 0;
+}
+/* 访谈详情弹窗：左侧档案字段排版修正与右侧「测评预警」独立卡片 */
+.interview-detail-body .archive-field-value {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.interview-detail-body .archive-field[data-inline='true'],
+.interview-detail-body .archive-field[data-inline='true'] .archive-field-value {
+  white-space: normal;
+}
+.interview-detail-body aside .detail-confirm-panel header h2 svg {
+  color: #5078d6;
+}
+.interview-detail-body aside .detail-warning-panel header h2 svg {
+  color: #b65744;
+}
+.detail-warning-body {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  color: #233248;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.detail-warning-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eef1f5;
+}
+.detail-warning-label {
+  flex: none;
+  color: #566980;
+  font-size: 12px;
+  font-weight: 550;
+}
+.detail-warning-level {
+  color: #1f2d40;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.detail-warning-block {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.interview-detail-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.interview-detail-body .detail-warning-panel .archive-field:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.interview-detail-body .archive-field:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.detail-warning-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.detail-warning-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e8edf4;
+  border-radius: 6px;
+  background: #fbfcfe;
+}
+.detail-warning-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+}
+.detail-warning-scale {
+  color: #1f2d40;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.detail-warning-metric {
+  color: #566980;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.detail-warning-reason {
+  color: #344259;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.detail-warning-empty {
+  color: #69788d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media (max-width: 1140px) {
+  .interview-detail-body aside {
+    grid-template-columns: 1fr;
+  }
+}
