@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -300,7 +301,9 @@ function MessageBubble({ message, avatar }: { message: ChatMessage; avatar?: str
 }
 
 export function TalkLabPage() {
-  const [mainTab, setMainTab] = useState<MainTab>('assessment');
+  const [search] = useSearchParams();
+  const tab = search.get('tab');
+  const [mainTab, setMainTab] = useState<MainTab>(tab === 'training' || tab === 'teaching' ? tab : 'assessment');
 
  const user={userId:1,maxTrainTimes:0}
  const isLoggedIn=true
@@ -713,7 +716,7 @@ export function TalkLabPage() {
         <TalkLabIllustration />
         <span className="tl-eyebrow">TALK LAB</span>
         <h1>谈心实验室</h1>
-        <p>本地模拟对话与练习反馈 · 请勿输入真实个人信息。</p>
+        <p>学习沟通技巧，在模拟实战中练习与复盘。</p>
       </header>
 
       <div className="tl-main-tabs" role="tablist" aria-label="谈心实验室功能">
@@ -817,6 +820,7 @@ export function TalkLabPage() {
                     <div>
                       <span className="tl-card-kicker">技巧教学</span>
                       <h2>{selectedTeaching.teaching_name}</h2>
+                      <Link className="coach-enter" to={`/ai-interview-assistant?teaching_id=${selectedTeaching.id}`}>请教谈心助教</Link>
                       <div className="tl-meta-row">
                         <span><Clock3 size={14} />学习时长 {selectedTeaching.study_times || 0} 秒</span>
                         <span data-completed={Number(selectedTeaching.finish_status) === 2}>

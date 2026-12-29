@@ -13,6 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { fetchInterviews } from '../lib/api';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AccountIdentityProvider } from '../lib/accountContext';
+import { FloatingAiAssistant } from './FloatingAiAssistant';
 import { load, save, school, teacher, prefix } from '../sandbox/store';
 const links = [
   ['/interview', '工作台', LayoutDashboard],
@@ -43,6 +44,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       aria-label={title}
       title={title}
       className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}
+      onClick={(event) => {
+        // 已处于 AI 助教页时点击侧栏/底栏入口：携带标记回到 15 卡首页。
+        if (to === '/ai-interview-assistant' && path === to) {
+          event.preventDefault();
+          navigate(to, { state: { coachHome: Date.now() } });
+        }
+      }}
     >
       <Icon size={18} />
       <span>{title}</span>
@@ -113,6 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
           <div className="content">{children}</div>
         </main>
+        {path === '/interview' && <FloatingAiAssistant />}
         <nav className="mobile-nav">{nav}</nav>
       </div>
     </AccountIdentityProvider>

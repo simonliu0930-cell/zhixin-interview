@@ -134,3 +134,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 访谈评估板块：问题类型多选 / 访谈结论单选（供 AI 转录三栏总结覆盖） */
+.assessment-choices {
+  border: 1px solid #e3e9f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.assessment-choices legend { font-size: 13px; font-weight: 600; color: #34445d; padding: 0 4px; }
+.local-form .assessment-choice { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.local-form .assessment-choice input { width: auto; }
+/* 记录页底部预留悬浮 AI 转录胶囊空间，避免遮挡保存按钮 */
+.local-form:has(.transcription-entry-dock-page) { padding-bottom: 104px; }

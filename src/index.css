@@ -724,7 +724,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .mobile-nav {
     position: fixed; z-index: 20; bottom: 0; left: 0; right: 0; height: calc(64px + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
     border-top: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(16px);
   }
   .mobile-nav a { display: grid; place-items: center; gap: 3px; color: var(--muted); font-size: 10px; }

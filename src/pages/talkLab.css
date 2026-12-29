@@ -1,13 +1,13 @@
 /* 谈心实验室页头与内容区 */
-.tl-return {
+/* 课程详情「请教谈心助教」入口：跳转站内 AI 助教（沙盒内部路由）。 */
+.coach-enter {
+  display: inline-block;
+  margin-top: 6px;
   color: var(--brand);
   font-size: 14px;
   font-weight: 600;
-  padding: 8px 0;
-  white-space: nowrap;
 }
-
-.tl-return:hover { text-decoration: underline; }
+.coach-enter:hover { text-decoration: underline; }
 
 .talk-lab-page {
   overflow-wrap: anywhere;
@@ -1960,3 +1960,6 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 书籍详情沙盒阅读提示 */
+.tl-book-reading { margin-top: 14px; display: grid; gap: 10px; justify-items: start; }

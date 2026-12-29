@@ -331,3 +331,78 @@ export async function fetchTalkLabBooks(page: number, _size: number) {
 export async function fetchTalkLabBook(id: number) {
   return (await fetchTalkLabBooks(1, 10))[id - 1];
 }
+
+/** 谈心助教（课程助手）沙盒会话：按课程隔离，纯前端模拟流式回答。 */
+export interface AssistantHistoryRecord {
+  id: number;
+  from_account: 'user' | 'assistant';
+  chat_content: string;
+}
+
+export interface AssistantHistoryResult {
+  talk_id: number;
+  records: AssistantHistoryRecord[];
+}
+
+export interface AssistantStreamResult {
+  talkId: string;
+  content: string;
+  aborted: boolean;
+}
+
+interface CourseSession {
+  teachingId: number;
+  talk_id: number;
+  records: AssistantHistoryRecord[];
+}
+
+const courseSessions = () => load<CourseSession[]>('coach.course.sessions', []);
+
+export async function fetchAssistantHistory(teachingId: number): Promise<AssistantHistoryResult> {
+  const session = courseSessions().find((s) => s.teachingId === teachingId);
+  return { talk_id: session?.talk_id || 0, records: session?.records || [] };
+}
+
+function courseAnswer(teachingId: number, question: string): string {
+  const lesson = lessons[(teachingId - 1) % lessons.length];
+  const [name, subject, quote, need, example] = lesson;
+  if (/怎么用|如何使用|步骤|怎么做/.test(question)) {
+    return `「${name}」的练习步骤（沙盒演示）：\n\n1. 先停顿，给对方说完的空间。\n2. 用自己的话复述听到的内容，例如「${example}」。\n3. 请对方核对：「我理解得对吗？」\n4. 根据回应再追问一个开放式问题。\n\n可以在模拟实战的「${subject}」案例里练一次。`;
+  }
+  if (/例子|示例|举例/.test(question)) {
+    return `以「${subject}」为例（虚构情境）：\n\n学生说：「${quote}」\n可能还没说出口的想法：「${need}」\n可以这样回应：「${example}」\n\n回应后留停顿，邀请学生补充或纠正。`;
+  }
+  return `关于「${name}」（沙盒演示）：\n\n这项技巧的重点是让对方感到被听见。面对「${subject}」这类情境，先复述事实与感受，再核对理解，最后才给建议。\n\n试试问我「怎么用」或「举个例子」，也可以直接去模拟实战练习。`;
+}
+
+export async function streamCourseAssistant(params: {
+  teachingId: number;
+  question: string;
+  signal?: AbortSignal;
+  onTalkId?: (talkId: string) => void;
+  onDelta?: (content: string) => void;
+}): Promise<AssistantStreamResult> {
+  const all = courseSessions();
+  let session = all.find((s) => s.teachingId === params.teachingId);
+  if (!session) {
+    session = { teachingId: params.teachingId, talk_id: Date.now(), records: [] };
+    all.unshift(session);
+  }
+  params.onTalkId?.(String(session.talk_id));
+  session.records.push({ id: session.records.length + 1, from_account: 'user', chat_content: params.question });
+  const answer = courseAnswer(params.teachingId, params.question);
+  let content = '';
+  for (const ch of answer) {
+    if (params.signal?.aborted) break;
+    content += ch;
+    params.onDelta?.(ch);
+    await new Promise((resolve) => setTimeout(resolve, 22));
+  }
+  session.records.push({
+    id: session.records.length + 1,
+    from_account: 'assistant',
+    chat_content: content || '（已停止）',
+  });
+  save('coach.course.sessions', all);
+  return { talkId: String(session.talk_id), content, aborted: !!params.signal?.aborted };
+}

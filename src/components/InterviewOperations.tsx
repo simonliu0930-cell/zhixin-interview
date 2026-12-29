@@ -1,13 +1,17 @@
-import { useEffect,useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus, Plus } from 'lucide-react';
 import { Button } from './ui/button';
 import { showToast } from './Toast';
+import { SandboxTranscription, type TranscriptionController, type TranscriptionFormValues } from './SandboxTranscription';
 import { useTasks } from '../lib/tasks';
 import { book, date, load, save, prefix, risks, transition, update } from '../sandbox/store';
 import type { InterviewListItem as Row, RiskLevel } from '../types/interview';
 import './operations.css';
+
+const TYPE_OPTIONS = ['学习压力', '同伴关系', '亲子沟通', '情绪困扰', '适应问题'];
+const CONCLUSION_OPTIONS = ['未见异常', '一般关注', '重点关注', '待评估'];
 export function useRosterActions(rows: Row[], enabled: boolean, preview = false) {
   const client = useQueryClient();
   const loc = useLocation();
@@ -115,15 +119,40 @@ export function OperationForm({
   const draft = load(draftKey, {
     content: String(row?.raw.content || ''),
     result: String(row?.raw.result || ''),
+    outcome: String(row?.raw.outcome || ''),
+    types: (row?.raw.types as string[]) || [],
+    conclusion: String(row?.raw.conclusion || ''),
   });
   const [content, setContent] = useState(draft.content);
   const [result, setResult] = useState(draft.result);
+  const [outcome, setOutcome] = useState(draft.outcome);
+  const [types, setTypes] = useState<string[]>(draft.types);
+  const [conclusion, setConclusion] = useState(draft.conclusion);
+  const [risk, setRisk] = useState<string>(String(row?.riskLevel || 'unknown'));
   const [query, setQuery] = useState('');
   const masked=rows[0]?.studentName==='******'
   useEffect(()=>{if(masked)setQuery('')},[masked])
   const [ai, setAi] = useState(false);
   const template = load('template', '本次讨论：\n学生的想法：\n约定事项：');
+  const [transcriptionEntryHost, setTranscriptionEntryHost] = useState<HTMLDivElement | null>(null);
+  const transcriptionController = useRef<TranscriptionController | null>(null);
+  const persistDraft = (patch: Partial<{ content: string; result: string; outcome: string; types: string[]; conclusion: string }>) => {
+    save(draftKey, { content, result, outcome, types, conclusion, ...patch });
+  };
+  /** 供 AI 转录抽屉读取/覆盖「访谈评估」板块字段。 */
+  const readForm = (): TranscriptionFormValues => ({ content, result, outcome, risk, types, conclusion });
+  const writeForm = (values: Partial<TranscriptionFormValues>) => {
+    if (values.content !== undefined) setContent(values.content);
+    if (values.result !== undefined) setResult(values.result);
+    if (values.outcome !== undefined) setOutcome(values.outcome);
+    if (values.risk !== undefined) setRisk(values.risk);
+    if (values.types !== undefined) setTypes(values.types);
+    if (values.conclusion !== undefined) setConclusion(values.conclusion);
+    persistDraft(values as Partial<{ content: string; result: string; outcome: string; types: string[]; conclusion: string }>);
+  };
+  const manualEdit = () => transcriptionController.current?.invalidateUndo();
   return (
+    <>
     <form
       className="local-form"
       onSubmit={(e) => {
@@ -151,10 +180,10 @@ export function OperationForm({
           if (!content.trim()) return showToast('请填写访谈内容', 'error');
           update((items) => {
             const r = items.find((x) => x.id === row!.id)!;
-            Object.assign(r.raw, { content, result });
+            Object.assign(r.raw, { content, result, outcome, types, conclusion });
             r.useAi = ai;
             r.reviewConfirmed = true;
-            transition(r, value('stage') === 'risk' ? 'risk' : 'done', value('risk') as RiskLevel);
+            transition(r, value('stage') === 'risk' ? 'risk' : 'done', risk as RiskLevel);
           });
         }
         if (row) localStorage.removeItem(prefix + draftKey);
@@ -196,14 +225,14 @@ export function OperationForm({
             上次记录　{String(row!.raw.history)}
           </aside>
           <div className="flex flex-wrap gap-3">
-            <Button variant="outline" type="button" onClick={() => setContent(content + template)}>
+            <Button variant="outline" type="button" onClick={() => { setContent(content + template); manualEdit(); persistDraft({ content: content + template }); }}>
               插入记录模板
             </Button>
             <Button
               variant="outline"
               type="button"
               onClick={() => {
-                save(draftKey, { content, result });
+                persistDraft({});
                 showToast('草稿已保存在本机');
               }}
             >
@@ -219,7 +248,7 @@ export function OperationForm({
               <br />
               {String(row!.raw.tip)}
               <br />
-              <button type="button" onClick={() => setResult(result + '下次回访：' + row!.raw.tip)}>
+              <button type="button" onClick={() => { setResult(result + '下次回访：' + row!.raw.tip); manualEdit(); persistDraft({ result: result + '下次回访：' + row!.raw.tip }); }}>
                 ＋ 加入访谈分析
               </button>
               <br />
@@ -246,7 +275,8 @@ export function OperationForm({
               value={content}
               onChange={(e) => {
                 setContent(e.target.value);
-                save(draftKey, { content: e.target.value, result });
+                manualEdit();
+                persistDraft({ content: e.target.value });
               }}
             />
           </label>
@@ -258,13 +288,70 @@ export function OperationForm({
               value={result}
               onChange={(e) => {
                 setResult(e.target.value);
-                save(draftKey, { content, result: e.target.value });
+                manualEdit();
+                persistDraft({ result: e.target.value });
               }}
             />
           </label>
           <label>
+            访谈结果
+            <textarea
+              rows={3}
+              value={outcome}
+              placeholder="记录师生共识、后续约定和待核实事项。"
+              onChange={(e) => {
+                setOutcome(e.target.value);
+                manualEdit();
+                persistDraft({ outcome: e.target.value });
+              }}
+            />
+          </label>
+          <fieldset className="assessment-choices">
+            <legend>问题类型（可多选）</legend>
+            {TYPE_OPTIONS.map((option) => (
+              <label key={option} className="assessment-choice">
+                <input
+                  type="checkbox"
+                  checked={types.includes(option)}
+                  onChange={(e) => {
+                    const next = e.target.checked ? [...types, option] : types.filter((t) => t !== option);
+                    setTypes(next);
+                    manualEdit();
+                    persistDraft({ types: next });
+                  }}
+                />
+                {option}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset className="assessment-choices">
+            <legend>访谈结论</legend>
+            {CONCLUSION_OPTIONS.map((option) => (
+              <label key={option} className="assessment-choice">
+                <input
+                  type="radio"
+                  name="conclusion"
+                  checked={conclusion === option}
+                  onChange={() => {
+                    setConclusion(option);
+                    manualEdit();
+                    persistDraft({ conclusion: option });
+                  }}
+                />
+                {option}
+              </label>
+            ))}
+          </fieldset>
+          <label>
             教师评估
-            <select name="risk" defaultValue={row!.riskLevel}>
+            <select
+              name="risk"
+              value={risk}
+              onChange={(e) => {
+                setRisk(e.target.value);
+                manualEdit();
+              }}
+            >
               {Object.entries(risks).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -285,6 +372,7 @@ export function OperationForm({
               已人工复核辅助内容
             </label>
           )}
+          <div className="transcription-entry-dock transcription-entry-dock-page" ref={setTranscriptionEntryHost} />
         </>
       )}
       <div className="flex justify-end gap-3">
@@ -294,5 +382,15 @@ export function OperationForm({
         <Button type="submit">{create ? '保存预约' : '保存访谈记录'}</Button>
       </div>
     </form>
+    {!create && row ? (
+      <SandboxTranscription
+        row={row}
+        readForm={readForm}
+        writeForm={writeForm}
+        entryHost={transcriptionEntryHost}
+        controllerRef={transcriptionController}
+      />
+    ) : null}
+    </>
   );
 }

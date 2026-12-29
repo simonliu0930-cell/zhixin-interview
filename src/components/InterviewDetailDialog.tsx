@@ -43,6 +43,9 @@ export function InterviewDetailBody({
     ['历史访谈笔记', row.raw.history],
     ['访谈内容', row.raw.content],
     ['访谈分析', row.raw.result],
+    ['访谈结果', row.raw.outcome],
+    ['问题类型', Array.isArray(row.raw.types) ? (row.raw.types as string[]).join('、') : ''],
+    ['访谈结论', row.raw.conclusion],
     ['教师评估', row.riskLabel],
     ['AI 辅助要点 · 模拟', row.raw.tip],
   ];

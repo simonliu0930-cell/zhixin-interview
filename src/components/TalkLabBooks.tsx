@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpRight, LoaderCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, LoaderCircle, RefreshCw } from 'lucide-react';
 import { fetchTalkLabBook, fetchTalkLabBooks } from '../lib/talkLabApi';
 import { TalkLabIllustration } from './TalkLabIllustration';
 import { Button } from './ui/button';
@@ -21,6 +21,7 @@ function BookDetail({ id, userId, onBack, onAuthFailure }: BooksProps & { id: nu
     retry: false,
   });
 
+  const [readingHint, setReadingHint] = useState(false);
   const error = detail.error;
   useEffect(() => {
     if (error) onAuthFailure(error);
@@ -55,6 +56,17 @@ function BookDetail({ id, userId, onBack, onAuthFailure }: BooksProps & { id: nu
             {book.author && <p>{book.author}</p>}
             <h3>内容简介</h3>
             <p>{book.description?.trim() || '这本书暂未提供简介。'}</p>
+            <div className="tl-book-reading">
+              <Button variant="outline" size="sm" onClick={() => setReadingHint(!readingHint)}>
+                <BookOpen size={15} />
+                沙盒阅读提示
+              </Button>
+              {readingHint ? (
+                <p className="tl-notice is-info" role="status">
+                  沙盒演示：本书为虚构推荐书目，未接入真实在线书源，也不包含任何阅读令牌或外链。请阅读上方简介，并结合技巧课程与模拟实战练习；点击顶栏「重置演示数据」可恢复初始书单。
+                </p>
+              ) : null}
+            </div>
           </div>
         </article>
       )}
