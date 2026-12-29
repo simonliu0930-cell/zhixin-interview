@@ -1,14 +1,16 @@
 # 知心访谈 · 校园心理健康访谈工作台（交互原型）
 
-**Live Demo 在线体验** · 待首次发布后补充链接　｜　[本地体验](#快速启动)　｜　[隐私设计](#隐私设计)
+[**Live Demo 在线体验**](https://simonliu0930-cell.github.io/zhixin-interview/)　｜　[本地体验](#快速启动)　｜　[隐私设计](#隐私设计)
 
 从确认名单到整理访谈记录，体验一位校园心理教师的日常工作。24 名虚构学生、8 类校园情境和可反复重置的本地数据，让访谈流程可以独立演示。
 
 ## 快速启动
 
-安装 Node.js 24 后，在仓库目录执行
+安装 Git 和 Node.js 24 后，克隆仓库并启动开发服务器。
 
 ```sh
+git clone https://github.com/simonliu0930-cell/zhixin-interview.git
+cd zhixin-interview
 npm install && npm run dev
 ```
 
@@ -49,6 +51,6 @@ npm run preview
 
 默认构建部署于根目录。部署到子路径时可执行 `VITE_BASE_PATH=/zhixin/ npm run build`。路由从 Vite 的基路径读取 basename，构建时自动复制入口为 `dist/404.html`，供 GitHub Pages 深层链接刷新时加载应用。
 
-首次发布时，在仓库 Settings → Pages 中选择 GitHub Actions。之后推送到 main 或手动运行 Deploy GitHub Pages，工作流将按仓库名设置路径、测试、构建并发布。
+本仓库已启用 GitHub Pages。推送到 main 或手动运行 Deploy GitHub Pages，工作流将按仓库名设置路径、测试、构建并发布。
 
 [MIT License](LICENSE)
